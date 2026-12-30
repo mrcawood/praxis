@@ -1,14 +1,12 @@
-# Praxis
-
 [![CI](https://github.com/mrcawood/praxis/actions/workflows/ci.yml/badge.svg)](https://github.com/mrcawood/praxis/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-Praxis is a hierarchical implementation workflow for coding agents. It turns an approved implementation objective into bounded work packages, assigns them to fresh roles, requires independent review, and lands accepted work through an explicit merge path.
 
 ![Praxis logo and tagline: Hierarchical implementation workflow for coding agents](docs/assets/praxis-header-light.svg#gh-light-mode-only)
 ![Praxis logo and tagline: Hierarchical implementation workflow for coding agents](docs/assets/praxis-header-dark.svg#gh-dark-mode-only)
 
-## Why Praxis
+Praxis turns an approved implementation objective into bounded work packages, assigns them to fresh roles, requires independent review, and lands accepted work through an explicit merge path.
+
+## The problem
 
 A single coding-agent session mixes planning, implementation, review, and landing in one context. That makes it hard to keep authority explicit, hard to get an independent review, and hard to run parallel work without overlapping edits.
 
