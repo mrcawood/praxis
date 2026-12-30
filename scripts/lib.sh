@@ -94,24 +94,14 @@ opt_in_version() {
   fi
 }
 
-SPEC_KIT_PLANNING_SKILLS=(
-  speckit-constitution
-  speckit-specify
-  speckit-clarify
-  speckit-plan
-  speckit-checklist
-  speckit-tasks
-  speckit-analyze
-)
-
-verify_speckit_planning_skills() {
+verify_speckit_state() {
   local root="$1"
-  local skill missing=0
-  for skill in "${SPEC_KIT_PLANNING_SKILLS[@]}"; do
-    if [[ ! -f "$root/.cursor/skills/${skill}/SKILL.md" ]]; then
-      echo "speckit-init: missing expected skill: .cursor/skills/${skill}/SKILL.md" >&2
-      missing=1
-    fi
-  done
-  return "$missing"
+  if [[ ! -d "$root/.specify" ]]; then
+    echo "speckit-init: .specify/ is missing" >&2
+    return 1
+  fi
+  if [[ -z "$(find "$root/.specify" -type f -print -quit 2>/dev/null)" ]]; then
+    echo "speckit-init: .specify/ is empty" >&2
+    return 1
+  fi
 }

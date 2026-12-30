@@ -91,8 +91,9 @@ during a run.
    adversarial review. Planning skills live in the wider agent catalog, not in
    this repository.
 2. Opt in: pin the Praxis checkout, then run `praxis init --opt-in
-   --with-speckit --yes` (or the interactive menu). The script can add the pin,
-   write the marker, and initialize Spec Kit with one explicit confirmation.
+   --with-speckit --speckit-integration <name> --yes` (or the interactive
+   menu). The script can add the pin, write the marker, and initialize Spec
+   Kit with one explicit confirmation.
 3. Implement: invoke `praxis-run` with the objective and tier T2 for a
    multi-component build, T3 when provenance-grade rigor applies. `tasks.md`
    and `[P]` markers are advisory; the coordinator builds the dependency graph

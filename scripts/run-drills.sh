@@ -36,17 +36,13 @@ git -C "$repo2" init -q
 printf 'scratch\n' >"$repo2/README"
 git -C "$repo2" add README
 git -C "$repo2" -c user.email=drill@example.test -c user.name=drill commit -q -m init
-( cd "$repo2" && bash "$HERE/speckit-init.sh" )
+( cd "$repo2" && bash "$HERE/speckit-init.sh" --integration codex )
 [[ -d "$repo2/.specify" ]] || bad "speckit-init did not create .specify/"
-for skill in "${SPEC_KIT_PLANNING_SKILLS[@]}"; do
-  [[ -f "$repo2/.cursor/skills/${skill}/SKILL.md" ]] \
-    || bad "missing $skill after speckit-init"
-done
 out="$(bash "$HERE/opt-in-status.sh" "$repo2")"
 echo "$out" | grep -q 'praxis_opt_in=no' || bad "speckit-init must not opt in Praxis"
 # idempotent refuse/no-op
-( cd "$repo2" && bash "$HERE/speckit-init.sh" )
-ok "explicit speckit-init creates Cursor planning skills without Praxis opt-in"
+( cd "$repo2" && bash "$HERE/speckit-init.sh" --integration codex )
+ok "explicit speckit-init creates Spec Kit state without Praxis opt-in"
 
 # 3. Existing spec, Praxis opt-in, no .specify: supervisor gate would proceed.
 repo3="$WORKDIR/existing-spec"

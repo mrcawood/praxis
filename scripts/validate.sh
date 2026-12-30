@@ -245,7 +245,7 @@ grep -q 'scripts/init.sh' "$V05" \
   || bad "protocol v0.5 must document praxis init"
 grep -q 'praxis init' "$V05" \
   || bad "protocol v0.5 must name praxis init"
-for needle in '--opt-in' '--with-speckit' '--dry-run' '--json' 'PRAXIS_REMOTE_PROVIDER_CMD'; do
+for needle in '--opt-in' '--with-speckit' '--speckit-integration' '--dry-run' '--json' 'PRAXIS_REMOTE_PROVIDER_CMD'; do
   grep -q -- "$needle" "$PRAXIS_ROOT/scripts/init.sh" \
     || bad "init.sh missing: $needle"
 done
@@ -258,14 +258,18 @@ grep -q 'init)' "$PRAXIS_ROOT/scripts/praxis" \
 [[ "$(lock_get spec_kit.tag)" == "v1.0.1" ]] || bad "lock tag"
 [[ "$(lock_get spec_kit.source)" == git+https://github.com/github/spec-kit.git@v1.0.1 ]] \
   || bad "lock source"
-[[ "$(lock_get spec_kit.integration)" == "cursor-agent" ]] || bad "lock integration"
+if grep -q '^spec_kit.integration=' "$PRAXIS_ROOT/dependencies.lock"; then
+  bad "lock must not pin a harness integration"
+fi
 
 grep -q -- '--ignore-agent-tools' "$PRAXIS_ROOT/scripts/speckit-init.sh" \
   || bad "speckit-init must pass --ignore-agent-tools"
-grep -q 'verify_speckit_planning_skills' "$PRAXIS_ROOT/scripts/speckit-init.sh" \
-  || bad "speckit-init must verify planning skills"
+grep -q 'verify_speckit_state' "$PRAXIS_ROOT/scripts/speckit-init.sh" \
+  || bad "speckit-init must verify Spec Kit state"
 grep -q -- '--integration' "$PRAXIS_ROOT/scripts/speckit-init.sh" \
   || bad "speckit-init must pass --integration"
+grep -q -- '--integration <name> is required' "$PRAXIS_ROOT/scripts/speckit-init.sh" \
+  || bad "speckit-init must require an explicit integration"
 if grep -q 'speckit-init' "$PRAXIS_ROOT/scripts/bootstrap.sh"; then
   bad "bootstrap must not call speckit-init"
 fi

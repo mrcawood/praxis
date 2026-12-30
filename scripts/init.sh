@@ -13,6 +13,7 @@ PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 
 OPT_IN=0
 WITH_SPECKIT=0
+SPECKIT_INTEGRATION="${PRAXIS_SPECKIT_INTEGRATION:-}"
 PIN=0
 INIT_GIT=0
 CREATE_REMOTE=0
@@ -33,6 +34,8 @@ Detect project state and perform selected onboarding operations.
 Options:
   --opt-in          Write or upgrade the Praxis opt-in marker in AGENTS.md
   --with-speckit    Initialize Spec Kit in the repository (or verify existing)
+  --speckit-integration <name>
+                    Spec Kit harness integration used with --with-speckit
   --pin             Add the Praxis submodule pin at this release tag
   --init-git        Initialize a git repository when the directory is not one
   --create-remote   Create a remote through the configured provider command and add origin
@@ -49,6 +52,7 @@ Environment:
                               prints the remote URL on stdout. Falls back to
                               ~/.config/praxis/remote-provider when executable.
   PRAXIS_PIN_URL              override the submodule URL used by --pin
+  PRAXIS_SPECKIT_INTEGRATION  integration name used with --with-speckit
   PRAXIS_INIT_DIR             target directory (default: current directory)
 EOF
 }
@@ -57,6 +61,11 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --opt-in) OPT_IN=1 ;;
     --with-speckit) WITH_SPECKIT=1 ;;
+    --speckit-integration)
+      [[ $# -ge 2 ]] || { echo "init: --speckit-integration requires a value" >&2; exit 2; }
+      SPECKIT_INTEGRATION="$2"
+      shift
+      ;;
     --pin) PIN=1 ;;
     --init-git) INIT_GIT=1 ;;
     --create-remote) CREATE_REMOTE=1 ;;
@@ -135,7 +144,7 @@ if [[ "$OPT_IN" -eq 1 ]]; then
   if [[ "$MARKER" == "$MARKER_VER" ]]; then PLAN+=("opt-in marker already current ($MARKER)"); else PLAN+=("write opt-in marker $MARKER_VER to AGENTS.md"); fi
 fi
 if [[ "$WITH_SPECKIT" -eq 1 ]]; then
-  if [[ "$SPECKIT_STATE" == "yes" ]]; then PLAN+=("verify existing .specify/ and planning skills"); else PLAN+=("initialize Spec Kit (.specify/)"); fi
+  if [[ "$SPECKIT_STATE" == "yes" ]]; then PLAN+=("verify existing Spec Kit state in .specify/"); else PLAN+=("initialize Spec Kit in .specify/ with integration $SPECKIT_INTEGRATION"); fi
 fi
 if [[ "$COMMIT" -eq 1 ]]; then PLAN+=("commit onboarding files"); fi
 if [[ "$PUSH" -eq 1 ]]; then PLAN+=("push to origin"); fi
@@ -249,7 +258,7 @@ if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
     esac
   fi
   OPT_IN=1
-  WITH_SPECKIT=1
+  WITH_SPECKIT=0
   PIN=0
   if [[ "$IS_GIT" -eq 1 && -z "$REMOTE" && "$PROVIDER_AVAILABLE" -eq 1 ]]; then
     CREATE_REMOTE=0
@@ -261,7 +270,7 @@ if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
     echo
     echo "Select onboarding operations (toggle numbers, c to confirm, q to abort):"
     echo " 1 [$([[ "$OPT_IN" -eq 1 ]] && echo x || echo ' ')] Opt this project into Praxis (writes marker in AGENTS.md; enables praxis-run)"
-    echo " 2 [$([[ "$WITH_SPECKIT" -eq 1 ]] && echo x || echo ' ')] Initialize Spec Kit (creates .specify/ and planning skills; independent of opt-in)"
+    echo " 2 [$([[ "$WITH_SPECKIT" -eq 1 ]] && echo x || echo ' ')] Initialize Spec Kit (creates .specify/; requires an integration)"
     if [[ "$PIN_STATE" == "absent" ]]; then
       echo " 3 [$([[ "$PIN" -eq 1 ]] && echo x || echo ' ')] Add Praxis pin as submodule at $EXPECTED_TAG"
     else
@@ -275,7 +284,14 @@ if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
     read -r -p "Choice: " choice
     case "$choice" in
       1) if [[ "$OPT_IN" -eq 1 ]]; then OPT_IN=0; else OPT_IN=1; fi ;;
-      2) if [[ "$WITH_SPECKIT" -eq 1 ]]; then WITH_SPECKIT=0; else WITH_SPECKIT=1; fi ;;
+      2) if [[ "$WITH_SPECKIT" -eq 1 ]]; then
+           WITH_SPECKIT=0
+         else
+           WITH_SPECKIT=1
+           if [[ -z "$SPECKIT_INTEGRATION" ]]; then
+             read -r -p "Spec Kit integration name (see specify init --help): " SPECKIT_INTEGRATION
+           fi
+         fi ;;
       3) if [[ "$PIN_STATE" == "absent" ]]; then if [[ "$PIN" -eq 1 ]]; then PIN=0; else PIN=1; fi; fi ;;
       4) if [[ "$PROVIDER_AVAILABLE" -eq 1 && -z "$REMOTE" ]]; then if [[ "$CREATE_REMOTE" -eq 1 ]]; then CREATE_REMOTE=0; else CREATE_REMOTE=1; fi; fi ;;
       5) if [[ "$COMMIT" -eq 1 ]]; then COMMIT=0; else COMMIT=1; fi ;;
@@ -288,7 +304,7 @@ if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
   echo
   echo "Planned operations:"
   echo "  opt-in: $([[ "$OPT_IN" -eq 1 ]] && echo yes || echo no)"
-  echo "  speckit: $([[ "$WITH_SPECKIT" -eq 1 ]] && echo yes || echo no)"
+  echo "  speckit: $([[ "$WITH_SPECKIT" -eq 1 ]] && echo yes${SPECKIT_INTEGRATION:+ ($SPECKIT_INTEGRATION)} || echo no)"
   echo "  pin: $([[ "$PIN" -eq 1 ]] && echo yes || echo no)"
   echo "  init-git: $([[ "$INIT_GIT" -eq 1 ]] && echo yes || echo no)"
   echo "  create-remote: $([[ "$CREATE_REMOTE" -eq 1 ]] && echo yes || echo no)"
@@ -307,6 +323,10 @@ if [[ "$YES" -eq 0 && "$NO_OP_SELECTED" -eq 1 ]]; then
 fi
 if [[ "$YES" -eq 0 && ! -t 0 ]]; then
   echo "init: non-interactive run requires --yes with explicit flags" >&2
+  exit 2
+fi
+if [[ "$WITH_SPECKIT" -eq 1 && -z "$SPECKIT_INTEGRATION" ]]; then
+  echo "init: --with-speckit requires --speckit-integration <name> (or PRAXIS_SPECKIT_INTEGRATION)" >&2
   exit 2
 fi
 if [[ "$WITH_SPECKIT" -eq 1 && "$IS_GIT" -eq 0 && "$INIT_GIT" -eq 0 ]]; then
@@ -445,17 +465,17 @@ if [[ "$WITH_SPECKIT" -eq 1 ]]; then
   spec_ok=1
   if [[ "$JSON" -eq 1 ]]; then
     if ! ( cd "$ROOT" && bash "$HERE/bootstrap.sh" >/dev/null 2>&1 ); then spec_ok=0; fi
-    if [[ "$spec_ok" -eq 1 ]] && ! ( cd "$ROOT" && bash "$HERE/speckit-init.sh" >/dev/null 2>&1 ); then spec_ok=0; fi
+    if [[ "$spec_ok" -eq 1 ]] && ! ( cd "$ROOT" && PRAXIS_SPECKIT_INTEGRATION="$SPECKIT_INTEGRATION" bash "$HERE/speckit-init.sh" >/dev/null 2>&1 ); then spec_ok=0; fi
   else
     if ! ( cd "$ROOT" && bash "$HERE/bootstrap.sh" ); then spec_ok=0; fi
-    if [[ "$spec_ok" -eq 1 ]] && ! ( cd "$ROOT" && bash "$HERE/speckit-init.sh" ); then spec_ok=0; fi
+    if [[ "$spec_ok" -eq 1 ]] && ! ( cd "$ROOT" && PRAXIS_SPECKIT_INTEGRATION="$SPECKIT_INTEGRATION" bash "$HERE/speckit-init.sh" ); then spec_ok=0; fi
   fi
   if [[ "$spec_ok" -ne 1 ]]; then
     echo "init: Spec Kit initialization failed (bootstrap or speckit-init)" >&2
     ok=false
   else
-    ACTIONS+=("spec kit initialized or verified in $ROOT")
-    [[ "$JSON" -eq 1 ]] || echo "action: Spec Kit initialized or verified"
+    ACTIONS+=("spec kit initialized or verified in $ROOT with integration $SPECKIT_INTEGRATION")
+    [[ "$JSON" -eq 1 ]] || echo "action: Spec Kit initialized or verified with integration $SPECKIT_INTEGRATION"
   fi
 fi
 
@@ -469,7 +489,6 @@ if [[ "$COMMIT" -eq 1 && "$ok" == "true" ]]; then
   [[ -f "$ROOT/.gitmodules" ]] && paths+=(".gitmodules")
   [[ -d "$ROOT/vendor/praxis" ]] && paths+=("vendor/praxis")
   [[ -d "$ROOT/.specify" ]] && paths+=(".specify")
-  [[ -d "$ROOT/.cursor/skills" ]] && paths+=(".cursor/skills")
   if [[ "${#paths[@]}" -gt 0 ]]; then
     git -C "$ROOT" add -- "${paths[@]}"
   fi
@@ -504,9 +523,9 @@ if [[ "$OPT_IN" -eq 1 && "$marker_final" == "none" ]]; then
   echo "init: validation failed: opt-in marker missing after write" >&2
 fi
 if [[ "$WITH_SPECKIT" -eq 1 ]]; then
-  if [[ ! -d "$ROOT/.specify" ]] || ! verify_speckit_planning_skills "$ROOT" >/dev/null 2>&1; then
+  if [[ ! -d "$ROOT/.specify" ]] || ! verify_speckit_state "$ROOT" >/dev/null 2>&1; then
     ok=false
-    echo "init: validation failed: Spec Kit state or planning skills missing" >&2
+    echo "init: validation failed: Spec Kit state in .specify/ is missing" >&2
   fi
 fi
 if [[ "$PIN" -eq 1 && "$PIN_STATE" == "absent" ]]; then

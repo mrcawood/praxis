@@ -564,33 +564,35 @@ Project Spec Kit state is created only by an explicit operation
 (`scripts/speckit-init.sh`, also `scripts/praxis speckit-init`) on the
 current target repository.
 
-The supported Cursor integration command (Spec Kit v1.0.1) is:
+Spec Kit initialization requires an explicit harness integration selected by the
+operator:
 
 ```text
-specify init --here --integration cursor-agent --non-interactive --force --ignore-agent-tools
+specify init --here --integration <name> --non-interactive --force --ignore-agent-tools
 ```
 
-`--force` is required by upstream when the directory is not empty. Praxis
-still refuses to reinitialize when `.specify/` already exists, so this is
-not a destructive overwrite of an existing Spec Kit project. A second run
-still verifies the Cursor planning skills and fails if they are missing.
-`--ignore-agent-tools` skips upstream agent-binary checks. Cursor skills
-mode does not require the `cursor-agent` CLI.
+Praxis does not choose a default harness integration. `scripts/speckit-init.sh`
+(and `praxis speckit-init`) require `--integration <name>` or
+`PRAXIS_SPECKIT_INTEGRATION`. `--force` is required by upstream when the
+directory is not empty. Praxis still refuses to reinitialize when `.specify/`
+already exists, so this is not a destructive overwrite of an existing Spec Kit
+project. A second run still verifies `.specify/` and fails if the state is
+missing. `--ignore-agent-tools` skips upstream agent-binary checks.
 
-After initialization, the project SHOULD expose the Cursor skills (or
-equivalent commands) for constitution, specify, clarify, plan, checklist,
-tasks, and analyze. `/speckit.implement` and `/speckit.converge` MAY be
-present as upstream files. They are not the Praxis executor.
+After initialization, the project SHOULD expose the planning skills or commands
+that the chosen integration installs for constitution, specify, clarify, plan,
+checklist, tasks, and analyze. `/speckit.implement` and `/speckit.converge` MAY
+be present as upstream files. They are not the Praxis executor.
 
 Composite onboarding. `scripts/init.sh` (also `scripts/praxis init`) collects
 detected project state and operator selections and performs only confirmed
 operations: optional git repository initialization and provider remote
-creation, Praxis pin, opt-in marker, Spec Kit initialization, and optional
-commit. Interactive mode preselects opt-in and Spec Kit, shows each effect,
-and requires confirmation; non-interactive runs require explicit flags. The
-command is idempotent and ends with opt-in status and validation output.
-Host-specific repository creation is supplied by a configured local provider
-command, never embedded in Praxis.
+creation, Praxis pin, opt-in marker, Spec Kit initialization with an explicit
+integration, and optional commit. Interactive mode preselects opt-in and offers
+Spec Kit as an explicit toggle that asks for an integration; non-interactive
+runs require explicit flags. The command is idempotent and ends with opt-in
+status and validation output. Host-specific repository creation is supplied by
+a configured local provider command, never embedded in Praxis.
 
 ## 19. Version
 

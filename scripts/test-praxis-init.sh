@@ -15,12 +15,9 @@ if [[ "${1:-}" == "version" ]]; then
   exit 0
 fi
 if [[ "${1:-}" == "init" ]]; then
-  mkdir -p .specify .cursor/skills
-  for s in speckit-constitution speckit-specify speckit-clarify speckit-plan speckit-checklist speckit-tasks speckit-analyze; do
-    mkdir -p ".cursor/skills/$s"
-    printf 'stub\n' >".cursor/skills/$s/SKILL.md"
-  done
+  mkdir -p .specify
   printf 'stub\n' >.specify/README.md
+  printf '%s\n' "$*" >.specify/stub-args.txt
   exit 0
 fi
 echo "unexpected specify args: $*" >&2
@@ -79,14 +76,15 @@ PY
 pass "dry-run json reports non-git state"
 
 # 2. Full onboarding of a non-git directory, then idempotent rerun
-out="$(cd "$D1" && bash "$PRAXIS" init --init-git --opt-in --with-speckit --commit --yes)"
+out="$(cd "$D1" && bash "$PRAXIS" init --init-git --opt-in --with-speckit --speckit-integration hermes --commit --yes)"
 assert_contains "non-git init writes marker" "$(cat "$D1/AGENTS.md")" "adopts the praxis hierarchical implementation workflow v0.5"
 [[ -d "$D1/.specify" ]] && pass "non-git init creates .specify" || bad "non-git init creates .specify"
+assert_contains "speckit receives explicit integration" "$(cat "$D1/.specify/stub-args.txt")" "--integration hermes"
 h1="$(git -C "$D1" rev-parse HEAD)"
 out="$(bash "$HERE/opt-in-status.sh" "$D1")"
 assert_contains "non-git init opt-in status" "$out" "marker=v0.5"
 assert_contains "non-git init speckit status" "$out" "speckit_state=yes"
-out="$(cd "$D1" && bash "$PRAXIS" init --init-git --opt-in --with-speckit --commit --yes)"
+out="$(cd "$D1" && bash "$PRAXIS" init --init-git --opt-in --with-speckit --speckit-integration hermes --commit --yes)"
 h2="$(git -C "$D1" rev-parse HEAD)"
 assert_eq "rerun does not create a second commit" "$h1" "$h2"
 
@@ -113,16 +111,24 @@ assert_eq "one marker line" "$(grep -c 'adopts the' "$D3/AGENTS.md")" "1"
 # 5. Existing .specify is verified, not reinitialized
 D4="$TMP/has-specify"
 mk_repo "$D4"
-mkdir -p "$D4/.specify" "$D4/.cursor/skills"
-for s in speckit-constitution speckit-specify speckit-clarify speckit-plan speckit-checklist speckit-tasks speckit-analyze; do
-  mkdir -p "$D4/.cursor/skills/$s"
-  printf 'stub\n' >"$D4/.cursor/skills/$s/SKILL.md"
-done
+mkdir -p "$D4/.specify"
+printf 'stub\n' >"$D4/.specify/README.md"
 commit_all "$D4"
-out="$(cd "$D4" && bash "$PRAXIS" init --opt-in --with-speckit --yes 2>&1)"
+out="$(cd "$D4" && bash "$PRAXIS" init --opt-in --with-speckit --speckit-integration hermes --yes 2>&1)"
 assert_contains "existing speckit verified" "$out" "already initialized"
-assert_contains "existing speckit skills checked" "$out" "planning skills are present"
+assert_contains "existing speckit state checked" "$out" "Spec Kit state is present"
 assert_contains "marker written with existing speckit" "$(cat "$D4/AGENTS.md")" "workflow v0.5"
+
+# 5b. Spec Kit requires an explicit integration
+D4B="$TMP/missing-integration"
+mk_repo "$D4B"
+set +e
+out="$(cd "$D4B" && bash "$PRAXIS" init --opt-in --with-speckit --yes 2>&1)"
+rc=$?
+set -e
+[[ "$rc" -ne 0 ]] && pass "with-speckit without integration refused" || bad "with-speckit without integration allowed"
+assert_contains "missing integration explains requirement" "$out" "--speckit-integration"
+[[ ! -e "$D4B/.specify" ]] && pass "missing integration wrote no spec state" || bad "missing integration wrote spec state"
 
 # 6. Dirty worktree requires --allow-dirty
 D5="$TMP/dirty"
@@ -143,7 +149,7 @@ assert_contains "allow-dirty writes marker" "$(cat "$D5/AGENTS.md")" "workflow v
 D6="$TMP/newproj"
 mkdir -p "$D6"
 out="$(cd "$D6" && PRAXIS_REMOTE_PROVIDER_CMD="$STUB/provider.sh" \
-  bash "$PRAXIS" init --init-git --create-remote --opt-in --with-speckit --commit --push --yes 2>&1)"
+  bash "$PRAXIS" init --init-git --create-remote --opt-in --with-speckit --speckit-integration hermes --commit --push --yes 2>&1)"
 assert_eq "origin points at provider URL" "$(git -C "$D6" remote get-url origin)" "$TMP/remotes/newproj.git"
 if git --git-dir="$TMP/remotes/newproj.git" rev-parse --verify main >/dev/null 2>&1; then
   pass "initial push reached remote"
@@ -185,15 +191,20 @@ assert d["final"]["marker"] == "v0.5"
 PY
 pass "json run reports final marker"
 
-# 10. README quickstart shape: fresh non-git project with --init-git and --pin
+# 10. README quickstart shape: fresh non-git project with --init-git, --pin, and --commit
 D9="$TMP/quickstart"
 mkdir -p "$D9"
 out="$(cd "$D9" && PRAXIS_PIN_URL="$SRC" \
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=protocol.file.allow GIT_CONFIG_VALUE_0=always \
-  bash "$PRAXIS" init --init-git --opt-in --with-speckit --pin --yes 2>&1)"
+  bash "$PRAXIS" init --init-git --opt-in --pin --commit --yes 2>&1)"
 assert_eq "quickstart pin tag" "$(git -C "$D9/vendor/praxis" describe --tags --exact-match 2>/dev/null || true)" "v0.5.0"
 assert_contains "quickstart marker" "$(cat "$D9/AGENTS.md")" "workflow v0.5"
-[[ -d "$D9/.specify" ]] && pass "quickstart speckit initialized" || bad "quickstart speckit not initialized"
+[[ ! -d "$D9/.specify" ]] && pass "quickstart leaves Spec Kit optional" || bad "quickstart initializes Spec Kit"
+if git -C "$D9" status --porcelain | grep -q .; then
+  bad "quickstart left changes uncommitted"
+else
+  pass "quickstart leaves a clean repository"
+fi
 
 if [[ "$fail" -ne 0 ]]; then
   echo "praxis init tests: FAIL (temp dir $TMP)" >&2

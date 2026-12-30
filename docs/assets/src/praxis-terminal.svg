@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240" role="img" aria-labelledby="title desc">
   <title id="title">Praxis terminal capture</title>
-  <desc id="desc">Synthetic terminal capture showing praxis init opt-in and validation output on a demo project.</desc>
+  <desc id="desc">Synthetic terminal capture showing praxis init and project opt-in status on a demo project.</desc>
   <rect width="720" height="240" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2"/>
   <circle cx="28" cy="24" r="6" fill="#f85149"/>
   <circle cx="48" cy="24" r="6" fill="#d29922"/>
   <circle cx="68" cy="24" r="6" fill="#3fb950"/>
   <text x="28" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#8d96a0">~/project $ bash ~/tools/praxis/scripts/praxis init \</text>
-  <text x="28" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#8d96a0">  --init-git --opt-in --with-speckit --pin --yes</text>
-  <text x="28" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3">opt-in marker written: AGENTS.md</text>
-  <text x="28" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3">Spec Kit state: initialized</text>
-  <text x="28" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3">Praxis pin: v0.5.0</text>
-  <text x="28" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#3fb950">praxis v0.5 validate: OK</text>
-  <text x="28" y="226" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8d96a0">synthetic demo output</text>
+  <text x="28" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#8d96a0">  --init-git --opt-in --pin --commit --yes</text>
+  <text x="28" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3">action: committed onboarding files</text>
+  <text x="28" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3">Praxis pin: v0.5.0</text>
+  <text x="28" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#8d96a0">~/project $ bash ~/tools/praxis/scripts/opt-in-status.sh</text>
+  <text x="28" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#3fb950">praxis_opt_in=yes</text>
+  <text x="28" y="224" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8d96a0">marker=v0.5</text>
 </svg>

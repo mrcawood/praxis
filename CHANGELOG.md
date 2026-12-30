@@ -2,6 +2,16 @@
 
 All notable changes to Praxis are recorded here.
 
+## Unreleased
+
+- Made Spec Kit integration explicit. `--with-speckit` now requires
+  `--speckit-integration <name>` or `PRAXIS_SPECKIT_INTEGRATION`; Praxis no
+  longer selects a default harness integration or dependency lock value.
+- Rewrote the README to state the problem, workflow, command surface, opt-in
+  semantics, and limits from a first-time reader's point of view.
+- Changed the macOS CI runner from `macos-latest` to `macos-15-intel` to avoid
+  arm64 runner capacity queues.
+
 ## 0.5.0
 
 - Added the v0.5 hierarchical implementation protocol with four core roles and
