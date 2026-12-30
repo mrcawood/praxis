@@ -87,7 +87,7 @@ speckit_state=no
 existing_spec=no
 ```
 
-`validate.sh` checks the Praxis toolkit tree, not your project. Run it when you want to verify the checkout itself:
+`praxis validate` (`scripts/validate.sh`) checks the Praxis toolkit tree, not your project. Run it when you want to verify the checkout itself:
 
 ```bash
 bash ~/tools/praxis/scripts/praxis validate

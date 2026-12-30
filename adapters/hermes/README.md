@@ -50,8 +50,8 @@ non-interactively:
    the operator to confirm each.
 3. Apply only confirmed options with explicit flags and `--yes`, for example
    `praxis init --opt-in --yes`. If Spec Kit is also confirmed, add
-   `--with-speckit --speckit-integration hermes`. `--yes` never implies
-   defaults.
+   `--with-speckit --speckit-integration <name>` using the integration name
+   reported by `specify init --help`. `--yes` never implies defaults.
 4. Read back the validation block and run `praxis opt-in-status`.
 
 Do not run the interactive menu from a Hermes session; it requires a TTY and

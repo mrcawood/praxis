@@ -300,9 +300,11 @@ if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
            WITH_SPECKIT=0
          else
            WITH_SPECKIT=1
-           if [[ -z "$SPECKIT_INTEGRATION" ]]; then
-             read -r -p "Spec Kit integration name (see specify init --help): " SPECKIT_INTEGRATION
-           fi
+           read -r -p "Spec Kit integration name (see specify init --help)${SPECKIT_INTEGRATION:+ [$SPECKIT_INTEGRATION]}: " speckit_answer
+           if [[ -n "${speckit_answer:-}" ]]; then SPECKIT_INTEGRATION="$speckit_answer"; fi
+           while [[ -z "$SPECKIT_INTEGRATION" ]]; do
+             read -r -p "Spec Kit integration name is required: " SPECKIT_INTEGRATION || exit 2
+           done
          fi ;;
       3) if [[ "$PIN_STATE" == "absent" ]]; then if [[ "$PIN" -eq 1 ]]; then PIN=0; else PIN=1; fi; fi ;;
       4) if [[ "$PROVIDER_AVAILABLE" -eq 1 && -z "$REMOTE" ]]; then if [[ "$CREATE_REMOTE" -eq 1 ]]; then CREATE_REMOTE=0; else CREATE_REMOTE=1; fi; fi ;;
