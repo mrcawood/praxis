@@ -26,8 +26,10 @@ Use Praxis when a repository change benefits from bounded work packages, indepen
     "primaryBorderColor": "#59636e",
     "lineColor": "#59636e",
     "secondaryColor": "#eaeef2",
-    "tertiaryColor": "#ffffff",
-    "fontFamily": "Inter, system-ui, sans-serif"
+    "tertiaryColor": "#ffffff"
+  },
+  "flowchart": {
+    "htmlLabels": false
   }
 }}%%
 flowchart TB
@@ -37,10 +39,9 @@ flowchart TB
   C --> W[Worker]
   W --> R[Reviewer]
   R -- ACCEPT --> G[Git operator]
-  R -- CORRECTION REQUIRED --> W
+  R -- "CORRECTION<br/>REQUIRED" --> W
   R -- BLOCKED --> C
-  C --> J[Join verifier]
-  G --> J
+  G --> J[Join verifier]
 ```
 
 The core roles are supervisor, coordinator, worker, and reviewer. Planner, git operator, and join verifier are assignable roles: planner revises scope or plan when authorized, git operator owns branches and the serial merge queue, and join verifier checks the integrated result for parallel programs. The reviewer is independent of the worker and returns ACCEPT, CORRECTION REQUIRED, or BLOCKED. The full authority model and contracts are in [protocol/hierarchical-implementation-v0.5.md](protocol/hierarchical-implementation-v0.5.md).
