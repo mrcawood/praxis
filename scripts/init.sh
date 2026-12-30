@@ -168,11 +168,14 @@ json_escape_list() {
 }
 
 emit_json() {
-  local mode="$1" ok="$2" actions=() a
+  local mode="$1" ok="$2" actions=() a actions_json="[]"
   if [[ "$mode" == "dry-run" ]]; then
-    actions=("${PLAN[@]}")
+    if [[ "${#PLAN[@]}" -gt 0 ]]; then actions=("${PLAN[@]}"); fi
   elif [[ "${#ACTIONS[@]}" -gt 0 ]]; then
     actions=("${ACTIONS[@]}")
+  fi
+  if [[ "${#actions[@]}" -gt 0 ]]; then
+    actions_json="$(json_escape_list "${actions[@]}")"
   fi
   local marker_final speckit_final pin_final changed=""
   marker_final="$(opt_in_version "$ROOT")"
@@ -185,7 +188,7 @@ emit_json() {
   if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     changed="$(git -C "$ROOT" status --short 2>/dev/null || true)"
   fi
-  python3 - "$mode" "$ok" "$ROOT" "$IS_GIT" "$BRANCH" "$REMOTE" "$DIRTY" "$MARKER" "$MARKER_FILE" "$SPECKIT_STATE" "$PIN_STATE" "$PIN_HEAD" "$PIN_TAG" "$PROVIDER_AVAILABLE" "$PRAXIS_VER" "$EXPECTED_TAG" "$marker_final" "$speckit_final" "$pin_final" "$changed" "$(json_escape_list "${actions[@]}")" <<'PY'
+  python3 - "$mode" "$ok" "$ROOT" "$IS_GIT" "$BRANCH" "$REMOTE" "$DIRTY" "$MARKER" "$MARKER_FILE" "$SPECKIT_STATE" "$PIN_STATE" "$PIN_HEAD" "$PIN_TAG" "$PROVIDER_AVAILABLE" "$PRAXIS_VER" "$EXPECTED_TAG" "$marker_final" "$speckit_final" "$pin_final" "$changed" "$actions_json" <<'PY'
 import json, sys
 (mode, ok, root, is_git, branch, remote, dirty, marker, marker_file, speckit,
  pin_state, pin_head, pin_tag, provider, ver, tag, marker_final, speckit_final,

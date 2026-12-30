@@ -11,6 +11,8 @@ All notable changes to Praxis are recorded here.
   semantics, and limits from a first-time reader's point of view.
 - Changed the macOS CI runner from `macos-latest` to `macos-15-intel` to avoid
   arm64 runner capacity queues.
+- Fixed JSON dry-run output on macOS bash 3.2 by guarding empty array
+  expansion.
 
 ## 0.5.0
 
