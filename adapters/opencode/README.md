@@ -80,8 +80,8 @@ the model of the primary agent that invoked them. Pin per agent in your own
 `scripts/praxis bootstrap` validates Praxis and the pinned `specify` CLI. It
 does not write OpenCode skills or agents and does not create `.specify/`.
 
-`scripts/praxis speckit-init` is a separate, explicit project operation. It
-uses upstream `specify init --here --integration cursor-agent
+`scripts/praxis speckit-init --integration <name>` is a separate, explicit
+project operation. It uses upstream `specify init --here --integration <name>
 --non-interactive --force --ignore-agent-tools`.
 
 `scripts/praxis init` is the operator onboarding command. It detects project

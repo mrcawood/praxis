@@ -33,7 +33,8 @@ with interactive defaults.
    the operator which to apply. Use questions or a direct prompt; do not
    assume.
 3. Run only the confirmed options, for example:
-   `bash <praxis>/scripts/praxis init --opt-in --with-speckit --yes`
+   `bash <praxis>/scripts/praxis init --opt-in --yes`. If the operator also
+   confirmed Spec Kit, add `--with-speckit --speckit-integration <name>`.
 4. Read back the validation block, confirm marker and Spec Kit state with
    `praxis opt-in-status`, report changed paths, and give the next
    `praxis-run` command.
@@ -50,8 +51,9 @@ with interactive defaults.
   paste-ready command with the required flags.
 - Do not run `praxis init` inside a `praxis-run` implementation; onboarding is
   a separate operator action.
-- Do not collapse consent: opt-in and Spec Kit remain independently selectable
-  even when both are preselected interactively.
+- Do not collapse consent: opt-in and Spec Kit remain independently selectable.
+  Interactive mode preselects opt-in only and asks for an integration when
+  Spec Kit is toggled on.
 
 ## Output
 

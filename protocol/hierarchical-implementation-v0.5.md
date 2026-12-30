@@ -561,8 +561,9 @@ Spec Kit.
 ## 18. Explicit Spec Kit project initialization
 
 Project Spec Kit state is created only by an explicit operation
-(`scripts/speckit-init.sh`, also `scripts/praxis speckit-init`) on the
-current target repository.
+(`scripts/speckit-init.sh --integration <name>`, also
+`scripts/praxis speckit-init --integration <name>`) on the current target
+repository.
 
 Spec Kit initialization requires an explicit harness integration selected by the
 operator:

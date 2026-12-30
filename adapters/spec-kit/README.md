@@ -11,7 +11,7 @@ artifacts when they exist. Spec Kit does not own implementation execution.
 | Operation | Creates `.specify/` | Activates Praxis |
 |---|---|---|
 | `scripts/praxis bootstrap` | no | no |
-| `scripts/praxis speckit-init` | yes, current repo only | no |
+| `scripts/praxis speckit-init --integration <name>` | yes, current repo only | no |
 | Praxis opt-in marker in `AGENTS.md` | no | yes |
 
 ## Consume
@@ -48,12 +48,12 @@ That path is not part of generic Praxis behavior.
 From the target repository, after bootstrap:
 
 ```text
-bash /path/to/praxis/scripts/praxis speckit-init
+bash /path/to/praxis/scripts/praxis speckit-init --integration <name>
 ```
 
-Equivalent upstream command (pinned Spec Kit v1.0.1, Cursor integration,
-skills mode default):
+Equivalent upstream command (pinned Spec Kit v1.0.1; choose the integration
+explicitly):
 
 ```text
-specify init --here --integration cursor-agent --non-interactive --force --ignore-agent-tools
+specify init --here --integration <name> --non-interactive --force --ignore-agent-tools
 ```

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Structural and contract checks for the released Praxis v0.5 tree and the
-# preserved v0.4, v0.3, and v0.2 protocols. Does not activate Cursor.
+# preserved v0.4, v0.3, and v0.2 protocols. Does not activate any harness or
+# project.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=lib.sh

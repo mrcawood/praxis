@@ -20,7 +20,7 @@ EOF
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --integration)
-      [[ $# -ge 2 ]] || { echo "speckit-init: --integration requires a value" >&2; exit 2; }
+      [[ $# -ge 2 && -n "$2" && "$2" != -* ]] || { echo "speckit-init: --integration requires a non-empty value" >&2; exit 2; }
       INTEGRATION="$2"
       shift 2
       ;;

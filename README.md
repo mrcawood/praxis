@@ -39,12 +39,13 @@ flowchart TB
   C --> W[Worker]
   W --> R[Reviewer]
   R -- ACCEPT --> G[Git operator]
-  R -- REVISE or BLOCK --> W
+  R -- CORRECTION REQUIRED --> W
+  R -- BLOCKED --> C
   C --> J[Join verifier]
   G --> J
 ```
 
-The core roles are supervisor, coordinator, worker, and reviewer. Planner, git operator, and join verifier are assignable roles: planner revises scope or plan when authorized, git operator owns branches and the serial merge queue, and join verifier checks the integrated result for parallel programs. The reviewer is independent of the worker and returns ACCEPT, REVISE, or BLOCK. The full authority model and contracts are in [protocol/hierarchical-implementation-v0.5.md](protocol/hierarchical-implementation-v0.5.md).
+The core roles are supervisor, coordinator, worker, and reviewer. Planner, git operator, and join verifier are assignable roles: planner revises scope or plan when authorized, git operator owns branches and the serial merge queue, and join verifier checks the integrated result for parallel programs. The reviewer is independent of the worker and returns ACCEPT, CORRECTION REQUIRED, or BLOCKED. The full authority model and contracts are in [protocol/hierarchical-implementation-v0.5.md](protocol/hierarchical-implementation-v0.5.md).
 
 Execution tiers scale the process to risk:
 
@@ -74,7 +75,7 @@ bash ~/tools/praxis/scripts/praxis init --init-git --opt-in --pin --commit --yes
 `--init-git` creates the repository, `--opt-in` writes the Praxis marker, `--pin` adds the pinned submodule, and `--commit` commits the onboarding files. In the quick start the project is now opted in and clean. Confirm the project state with:
 
 ```bash
-bash ~/tools/praxis/scripts/opt-in-status.sh
+bash ~/tools/praxis/scripts/praxis opt-in-status
 ```
 
 Expected output:
@@ -83,16 +84,17 @@ Expected output:
 praxis_opt_in=yes
 marker=v0.5
 speckit_state=no
+existing_spec=no
 ```
 
 `validate.sh` checks the Praxis toolkit tree, not your project. Run it when you want to verify the checkout itself:
 
 ```bash
-bash ~/tools/praxis/scripts/validate.sh
+bash ~/tools/praxis/scripts/praxis validate
 # praxis v0.5 validate: OK
 ```
 
-Next, install the adapter for your harness from `adapters/<harness>/README.md`. Adapter installation adds the Praxis skills, including `praxis-run`, to that harness; `praxis init` does not install them. Then invoke `praxis-run` from the project root with the implementation objective. `praxis-run` is a skill, not a shell subcommand.
+Next, install the adapter for your harness from `adapters/<harness>/README.md`. Adapter installation adds the Praxis skills, including `praxis-run`, to that harness; `praxis init` does not install them. Then invoke `praxis-run` from the project root with the implementation objective. For example, in a chat harness, ask the agent to use the `praxis-run` skill for the approved objective. `praxis-run` is a skill, not a shell subcommand.
 
 ![Synthetic terminal capture showing Praxis init and project opt-in status](docs/assets/praxis-terminal.svg)
 
@@ -132,11 +134,11 @@ bash ~/tools/praxis/scripts/praxis init --opt-in --with-speckit --speckit-integr
 
 ## Adapters and Spec Kit
 
-Harness adapters live under `adapters/` and map the protocol roles and skills to a specific coding-agent harness. They also carry the harness-specific capability limits and install steps. Spec Kit is a separate optional specification front end and integration; it is not a harness adapter.
+Harness adapters for Hermes, Cursor, Devin CLI, and OpenCode live under `adapters/` and map the protocol roles and skills to a specific coding-agent harness. They also carry the harness-specific capability limits and install steps. Spec Kit is a separate optional specification front end and integration; it is not a harness adapter.
 
 ## Status and limits
 
-v0.5.0 is the released protocol. Supported platforms are Linux and macOS with the shell tools above. Praxis is a repository implementation workflow, not a hosted service and not a live-operations authority. It has no durable run database: multi-day or resumable work must anchor state in repository artifacts, assignments, and git history. Adapter install is operator-driven.
+v0.5.0 is the release and tag; the protocol minor is v0.5. Supported platforms are Linux and macOS with the shell tools above. Praxis is a repository implementation workflow, not a hosted service and not a live-operations authority. It has no durable run database: multi-day or resumable work must anchor state in repository artifacts, assignments, and git history. Adapter installation is performed by the user. Do not mix a v0.5 skill set with a project pinned to an older protocol, and check the adapter for harness-specific tool-enforcement limits.
 
 Released contracts remain in `protocol/hierarchical-implementation-v0.4.md`, `protocol/hierarchical-implementation-v0.3.md`, and `protocol/hierarchical-implementation-v0.2.md`. This tree is v0.5.
 

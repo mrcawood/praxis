@@ -54,8 +54,8 @@ rewrite project files.
 `scripts/praxis bootstrap` validates Praxis and the pinned `specify` CLI. It
 does not write Devin CLI skills and does not create `.specify/`.
 
-`scripts/praxis speckit-init` is a separate, explicit project operation. It
-uses upstream `specify init --here --integration cursor-agent
+`scripts/praxis speckit-init --integration <name>` is a separate, explicit
+project operation. It uses upstream `specify init --here --integration <name>
 --non-interactive --force --ignore-agent-tools`.
 
 `scripts/praxis init` is the operator onboarding command. It detects project

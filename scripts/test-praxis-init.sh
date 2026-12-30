@@ -18,6 +18,16 @@ if [[ "${1:-}" == "init" ]]; then
   mkdir -p .specify
   printf 'stub\n' >.specify/README.md
   printf '%s\n' "$*" >.specify/stub-args.txt
+  integration=stub
+  shift
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --integration) integration="${2:-stub}"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  mkdir -p ".stub-skills/$integration"
+  printf 'stub\n' >".stub-skills/$integration/SKILL.md"
   exit 0
 fi
 echo "unexpected specify args: $*" >&2
@@ -80,6 +90,7 @@ out="$(cd "$D1" && bash "$PRAXIS" init --init-git --opt-in --with-speckit --spec
 assert_contains "non-git init writes marker" "$(cat "$D1/AGENTS.md")" "adopts the praxis hierarchical implementation workflow v0.5"
 [[ -d "$D1/.specify" ]] && pass "non-git init creates .specify" || bad "non-git init creates .specify"
 assert_contains "speckit receives explicit integration" "$(cat "$D1/.specify/stub-args.txt")" "--integration hermes"
+[[ -f "$D1/.stub-skills/hermes/SKILL.md" ]] && pass "non-git init creates integration files" || bad "non-git init missing integration files"
 h1="$(git -C "$D1" rev-parse HEAD)"
 out="$(bash "$HERE/opt-in-status.sh" "$D1")"
 assert_contains "non-git init opt-in status" "$out" "marker=v0.5"
@@ -87,6 +98,11 @@ assert_contains "non-git init speckit status" "$out" "speckit_state=yes"
 out="$(cd "$D1" && bash "$PRAXIS" init --init-git --opt-in --with-speckit --speckit-integration hermes --commit --yes)"
 h2="$(git -C "$D1" rev-parse HEAD)"
 assert_eq "rerun does not create a second commit" "$h1" "$h2"
+if git -C "$D1" status --porcelain | grep -q .; then
+  bad "with-speckit onboarding left changes uncommitted"
+else
+  pass "with-speckit onboarding committed integration files"
+fi
 
 # 3. Existing AGENTS.md without a marker is preserved
 D2="$TMP/existing"
@@ -129,6 +145,38 @@ set -e
 [[ "$rc" -ne 0 ]] && pass "with-speckit without integration refused" || bad "with-speckit without integration allowed"
 assert_contains "missing integration explains requirement" "$out" "--speckit-integration"
 [[ ! -e "$D4B/.specify" ]] && pass "missing integration wrote no spec state" || bad "missing integration wrote spec state"
+
+# 5c. Direct speckit-init requires an explicit integration
+D4C="$TMP/speckit-direct"
+mk_repo "$D4C"
+set +e
+out="$(cd "$D4C" && bash "$PRAXIS" speckit-init 2>&1)"
+rc=$?
+set -e
+[[ "$rc" -ne 0 ]] && pass "direct speckit-init without integration refused" || bad "direct speckit-init without integration allowed"
+assert_contains "direct speckit-init explains requirement" "$out" "--integration"
+set +e
+out="$(cd "$D4C" && bash "$PRAXIS" speckit-init --integration --help 2>&1)"
+rc=$?
+set -e
+[[ "$rc" -ne 0 ]] && pass "speckit-init rejects flag as integration value" || bad "speckit-init accepted flag as integration value"
+out="$(cd "$D4C" && PRAXIS_SPECKIT_INTEGRATION=codex bash "$PRAXIS" speckit-init 2>&1)"
+[[ -d "$D4C/.specify" ]] && pass "speckit-init env fallback creates .specify" || bad "speckit-init env fallback missing .specify"
+[[ -f "$D4C/.stub-skills/codex/SKILL.md" ]] && pass "speckit-init env fallback creates integration files" || bad "speckit-init env fallback missing integration files"
+
+# 5d. Dry-run still rejects missing or flag-like integration values
+D4D="$TMP/missing-integration-dry-run"
+mk_repo "$D4D"
+set +e
+out="$(cd "$D4D" && bash "$PRAXIS" init --with-speckit --dry-run 2>&1)"
+rc=$?
+set -e
+[[ "$rc" -ne 0 ]] && pass "dry-run without integration refused" || bad "dry-run without integration allowed"
+set +e
+out="$(cd "$D4D" && bash "$PRAXIS" init --with-speckit --speckit-integration --yes --dry-run 2>&1)"
+rc=$?
+set -e
+[[ "$rc" -ne 0 ]] && pass "integration option rejects flag-like value" || bad "integration option accepted flag-like value"
 
 # 6. Dirty worktree requires --allow-dirty
 D5="$TMP/dirty"

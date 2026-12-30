@@ -100,7 +100,7 @@ verify_speckit_state() {
     echo "speckit-init: .specify/ is missing" >&2
     return 1
   fi
-  if [[ -z "$(find "$root/.specify" -type f -print -quit 2>/dev/null)" ]]; then
+  if [[ -z "$(find "$root/.specify" -type f -print 2>/dev/null)" ]]; then
     echo "speckit-init: .specify/ is empty" >&2
     return 1
   fi

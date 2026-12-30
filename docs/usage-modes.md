@@ -14,9 +14,9 @@ Onboard a repository with the script, not by hand:
 bash /path/to/praxis/scripts/praxis init
 ```
 
-Interactive mode detects repository state and preselects Praxis opt-in and
-Spec Kit initialization with their effects; deselect either for independent
-behavior. In a chat session the `praxis-init` skill runs the same command
+Interactive mode detects repository state and preselects Praxis opt-in. It
+offers Spec Kit as an explicit toggle that asks for an integration; deselect
+either option for independent behavior. In a chat session the `praxis-init` skill runs the same command
 non-interactively: first `praxis init --dry-run --json`, then explicit flags
 with `--yes` after operator confirmation. A project opts in when it pins this
 Praxis checkout and contains an accepted marker in its root `AGENTS.md`:

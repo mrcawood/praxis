@@ -52,9 +52,9 @@ rewrite project files.
 `scripts/praxis bootstrap` validates Praxis and the pinned `specify` CLI. It
 does not write Cursor skills and does not create `.specify/`.
 
-`scripts/praxis speckit-init` is a separate, explicit project operation. It
-uses upstream `specify init --here --integration cursor-agent
---non-interactive --force --ignore-agent-tools`.
+`scripts/praxis speckit-init --integration cursor-agent` is a separate,
+explicit project operation. It uses upstream `specify init --here --integration
+cursor-agent --non-interactive --force --ignore-agent-tools`.
 
 `scripts/praxis init` is the operator onboarding command. It detects project
 state, optionally initializes git and a provider remote, adds the pin, writes

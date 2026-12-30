@@ -24,6 +24,13 @@ DRY_RUN=0
 YES=0
 JSON=0
 ACTIONS=()
+SPECKIT_STATUS_BEFORE=""
+SPECKIT_STATUS_AFTER=""
+cleanup_status_files() {
+  if [[ -n "${SPECKIT_STATUS_BEFORE:-}" ]]; then rm -f "${SPECKIT_STATUS_BEFORE:-}"; fi
+  if [[ -n "${SPECKIT_STATUS_AFTER:-}" ]]; then rm -f "${SPECKIT_STATUS_AFTER:-}"; fi
+}
+trap cleanup_status_files EXIT
 
 usage() {
   cat <<'EOF'
@@ -62,7 +69,7 @@ while [[ $# -gt 0 ]]; do
     --opt-in) OPT_IN=1 ;;
     --with-speckit) WITH_SPECKIT=1 ;;
     --speckit-integration)
-      [[ $# -ge 2 ]] || { echo "init: --speckit-integration requires a value" >&2; exit 2; }
+      [[ $# -ge 2 && -n "$2" && "$2" != -* ]] || { echo "init: --speckit-integration requires a non-empty value" >&2; exit 2; }
       SPECKIT_INTEGRATION="$2"
       shift
       ;;
@@ -216,6 +223,11 @@ print_detection() {
   echo "Provider: $([[ "$PROVIDER_AVAILABLE" -eq 1 ]] && echo configured || echo unavailable)"
 }
 
+if [[ "$WITH_SPECKIT" -eq 1 && -z "$SPECKIT_INTEGRATION" ]]; then
+  echo "init: --with-speckit requires --speckit-integration <name> (or PRAXIS_SPECKIT_INTEGRATION)" >&2
+  exit 2
+fi
+
 if [[ "$DRY_RUN" -eq 1 ]]; then
   if [[ "$JSON" -eq 1 ]]; then
     emit_json dry-run true
@@ -233,7 +245,7 @@ if [[ "$OPT_IN" -eq 0 && "$WITH_SPECKIT" -eq 0 && "$PIN" -eq 0 && "$INIT_GIT" -e
 fi
 
 if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
-  # Interactive collection. Preselect both consent options; operator may deselect.
+  # Interactive collection. Preselect opt-in; Spec Kit is an explicit toggle.
   print_detection
   echo
   if [[ "$IS_GIT" -eq 0 ]]; then
@@ -304,7 +316,12 @@ if [[ "$YES" -eq 0 && -t 0 && -t 1 ]]; then
   echo
   echo "Planned operations:"
   echo "  opt-in: $([[ "$OPT_IN" -eq 1 ]] && echo yes || echo no)"
-  echo "  speckit: $([[ "$WITH_SPECKIT" -eq 1 ]] && echo yes${SPECKIT_INTEGRATION:+ ($SPECKIT_INTEGRATION)} || echo no)"
+  speckit_plan="no"
+  if [[ "$WITH_SPECKIT" -eq 1 ]]; then
+    speckit_plan="yes"
+    if [[ -n "$SPECKIT_INTEGRATION" ]]; then speckit_plan="$speckit_plan ($SPECKIT_INTEGRATION)"; fi
+  fi
+  echo "  speckit: $speckit_plan"
   echo "  pin: $([[ "$PIN" -eq 1 ]] && echo yes || echo no)"
   echo "  init-git: $([[ "$INIT_GIT" -eq 1 ]] && echo yes || echo no)"
   echo "  create-remote: $([[ "$CREATE_REMOTE" -eq 1 ]] && echo yes || echo no)"
@@ -461,6 +478,11 @@ PY
   fi
 fi
 
+if [[ "$WITH_SPECKIT" -eq 1 && "$COMMIT" -eq 1 ]]; then
+  SPECKIT_STATUS_BEFORE="$(mktemp "${TMPDIR:-/tmp}/praxis-status-before.XXXXXX")"
+  git -C "$ROOT" status --porcelain=v1 -z --untracked-files=all >"$SPECKIT_STATUS_BEFORE" 2>/dev/null || true
+fi
+
 if [[ "$WITH_SPECKIT" -eq 1 ]]; then
   spec_ok=1
   if [[ "$JSON" -eq 1 ]]; then
@@ -479,6 +501,11 @@ if [[ "$WITH_SPECKIT" -eq 1 ]]; then
   fi
 fi
 
+if [[ -n "$SPECKIT_STATUS_BEFORE" ]]; then
+  SPECKIT_STATUS_AFTER="$(mktemp "${TMPDIR:-/tmp}/praxis-status-after.XXXXXX")"
+  git -C "$ROOT" status --porcelain=v1 -z --untracked-files=all >"$SPECKIT_STATUS_AFTER" 2>/dev/null || true
+fi
+
 if [[ "$COMMIT" -eq 1 && "$ok" == "true" ]]; then
   if [[ "$IS_GIT" -eq 0 ]]; then
     echo "init: --commit requires a git repository" >&2
@@ -489,6 +516,13 @@ if [[ "$COMMIT" -eq 1 && "$ok" == "true" ]]; then
   [[ -f "$ROOT/.gitmodules" ]] && paths+=(".gitmodules")
   [[ -d "$ROOT/vendor/praxis" ]] && paths+=("vendor/praxis")
   [[ -d "$ROOT/.specify" ]] && paths+=(".specify")
+  if [[ -n "$SPECKIT_STATUS_BEFORE" && -n "$SPECKIT_STATUS_AFTER" ]]; then
+    while IFS= read -r -d '' new_path; do paths+=("$new_path"); done < <(python3 -c 'import sys
+def paths(p):
+    return {r[3:] for r in open(p, "rb").read().split(b"\0") if len(r) >= 4}
+for item in sorted(paths(sys.argv[2]) - paths(sys.argv[1])):
+    sys.stdout.buffer.write(item + b"\0")' "$SPECKIT_STATUS_BEFORE" "$SPECKIT_STATUS_AFTER")
+  fi
   if [[ "${#paths[@]}" -gt 0 ]]; then
     git -C "$ROOT" add -- "${paths[@]}"
   fi
