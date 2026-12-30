@@ -138,7 +138,7 @@ Harness adapters for Hermes, Cursor, Devin CLI, and OpenCode live under `adapter
 
 ## Status and limits
 
-v0.5.0 is the release and tag; the protocol minor is v0.5. Supported platforms are Linux and macOS with the shell tools above. Praxis is a repository implementation workflow, not a hosted service and not a live-operations authority. It has no durable run database: multi-day or resumable work must anchor state in repository artifacts, assignments, and git history. Adapter installation is performed by the user. Do not mix a v0.5 skill set with a project pinned to an older protocol, and check the adapter for harness-specific tool-enforcement limits.
+v0.5.1 is the release and tag; the protocol minor is v0.5. Supported platforms are Linux and macOS with the shell tools above. Praxis is a repository implementation workflow, not a hosted service and not a live-operations authority. It has no durable run database: multi-day or resumable work must anchor state in repository artifacts, assignments, and git history. Adapter installation is performed by the user. Do not mix a v0.5 skill set with a project pinned to an older protocol, and check the adapter for harness-specific tool-enforcement limits.
 
 Released contracts remain in `protocol/hierarchical-implementation-v0.4.md`, `protocol/hierarchical-implementation-v0.3.md`, and `protocol/hierarchical-implementation-v0.2.md`. This tree is v0.5.
 

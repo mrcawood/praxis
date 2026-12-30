@@ -598,7 +598,7 @@ a configured local provider command, never embedded in Praxis.
 ## 19. Version
 
 This document is **v0.5**. The Praxis release version is the repository
-`VERSION` file (`0.5.0` for this release). Cite v0.5 in new opt-in markers.
+`VERSION` file (`0.5.1` for this release). Cite v0.5 in new opt-in markers.
 Release tag, `VERSION`, and this protocol minor MUST NOT disagree. Accepted
 v0.4, v0.3, and v0.2 markers activate v0.5 when the project pins a v0.5
 checkout.

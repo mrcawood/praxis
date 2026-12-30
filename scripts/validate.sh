@@ -196,7 +196,7 @@ while IFS= read -r d; do
 done < <(find "$PRAXIS_ROOT/skills" -mindepth 1 -maxdepth 1 -type d)
 
 ver="$(praxis_version)"
-[[ "$ver" == "0.5.0" ]] || bad "VERSION must be 0.5.0 (got $ver)"
+[[ "$ver" == "0.5.1" ]] || bad "VERSION must be 0.5.1 (got $ver)"
 grep -q 'This document is \*\*v0\.3\*\*' "$V03" \
   || bad "protocol v0.3 missing version sentence"
 grep -q 'This document is \*\*v0\.2\*\*' \

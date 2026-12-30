@@ -3,6 +3,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PRAXIS="$HERE/praxis"
+EXPECTED_TAG="v$(tr -d '[:space:]' <"$HERE/../VERSION")"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/praxis-init-test.XXXXXX")"
 export GIT_AUTHOR_NAME="Praxis Test" GIT_AUTHOR_EMAIL="test@example.invalid"
 export GIT_COMMITTER_NAME="Praxis Test" GIT_COMMITTER_EMAIL="test@example.invalid"
@@ -211,7 +212,7 @@ SRC="$TMP/pin-src"
 mk_repo "$SRC"
 printf 'pin source\n' >"$SRC/README.md"
 commit_all "$SRC" "pin source"
-git -C "$SRC" tag -a v0.5.0 -m "v0.5.0"
+git -C "$SRC" tag -a "$EXPECTED_TAG" -m "$EXPECTED_TAG"
 D7="$TMP/pinned"
 mk_repo "$D7"
 printf 'seed\n' >"$D7/README.md"
@@ -219,7 +220,7 @@ commit_all "$D7"
 out="$(cd "$D7" && PRAXIS_PIN_URL="$SRC" \
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=protocol.file.allow GIT_CONFIG_VALUE_0=always \
   bash "$PRAXIS" init --pin --opt-in --commit --yes 2>&1)"
-assert_eq "submodule pin tag" "$(git -C "$D7/vendor/praxis" describe --tags --exact-match 2>/dev/null || true)" "v0.5.0"
+assert_eq "submodule pin tag" "$(git -C "$D7/vendor/praxis" describe --tags --exact-match 2>/dev/null || true)" "$EXPECTED_TAG"
 assert_contains "pin marker" "$(cat "$D7/AGENTS.md")" "workflow v0.5"
 if git -C "$D7" status --porcelain | grep -q .; then
   bad "pin onboarding commit left changes"
@@ -245,7 +246,7 @@ mkdir -p "$D9"
 out="$(cd "$D9" && PRAXIS_PIN_URL="$SRC" \
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=protocol.file.allow GIT_CONFIG_VALUE_0=always \
   bash "$PRAXIS" init --init-git --opt-in --pin --commit --yes 2>&1)"
-assert_eq "quickstart pin tag" "$(git -C "$D9/vendor/praxis" describe --tags --exact-match 2>/dev/null || true)" "v0.5.0"
+assert_eq "quickstart pin tag" "$(git -C "$D9/vendor/praxis" describe --tags --exact-match 2>/dev/null || true)" "$EXPECTED_TAG"
 assert_contains "quickstart marker" "$(cat "$D9/AGENTS.md")" "workflow v0.5"
 [[ ! -d "$D9/.specify" ]] && pass "quickstart leaves Spec Kit optional" || bad "quickstart initializes Spec Kit"
 if git -C "$D9" status --porcelain | grep -q .; then

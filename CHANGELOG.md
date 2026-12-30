@@ -2,7 +2,7 @@
 
 All notable changes to Praxis are recorded here.
 
-## Unreleased
+## 0.5.1
 
 - Made Spec Kit integration explicit. `--with-speckit` now requires
   `--speckit-integration <name>` or `PRAXIS_SPECKIT_INTEGRATION`; Praxis no
