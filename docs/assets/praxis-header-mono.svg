@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="120" viewBox="0 0 720 120" role="img" aria-labelledby="title desc">
+  <title id="title">Praxis monochrome lockup</title>
+  <desc id="desc">Single-color Praxis mark and wordmark.</desc>
+  <g fill="none" stroke="currentColor" stroke-width="3">
+    <rect x="24" y="24" width="72" height="72" rx="16"/>
+    <path d="M60 42 L44 78 M60 42 L76 78 M44 78 L76 78" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <circle cx="60" cy="40" r="6" fill="currentColor"/>
+  <circle cx="42" cy="80" r="6" fill="currentColor"/>
+  <circle cx="78" cy="80" r="6" fill="currentColor"/>
+  <text x="120" y="64" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="40" font-weight="600" fill="currentColor">Praxis</text>
+  <text x="121" y="88" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="currentColor">Hierarchical implementation workflow for coding agents</text>
+</svg>

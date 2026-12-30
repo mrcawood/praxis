@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Dispatcher for Praxis operator scripts. Does not activate a project.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib.sh
+source "$HERE/lib.sh"
+PRAXIS_ROOT="$(praxis_root)"
+cmd="${1:-}"
+if [[ $# -gt 0 ]]; then
+  shift
+fi
+case "$cmd" in
+  bootstrap) exec bash "$HERE/bootstrap.sh" "$@" ;;
+  speckit-init) exec bash "$HERE/speckit-init.sh" "$@" ;;
+  init) exec bash "$HERE/init.sh" "$@" ;;
+  validate) exec bash "$HERE/validate.sh" "$@" ;;
+  opt-in-status) exec bash "$HERE/opt-in-status.sh" "$@" ;;
+  version)
+    printf '%s\n' "$(praxis_version)"
+    ;;
+  ""|-h|--help)
+    cat <<'EOF'
+usage: praxis <command>
+
+  bootstrap      Validate Praxis and the pinned specify CLI
+  speckit-init   Explicit Spec Kit init in the current repository
+  init           Project onboarding: detect state and apply selected operations
+  validate       Structural and contract checks
+  opt-in-status  Report Praxis opt-in vs Spec Kit state
+  version        Print VERSION
+EOF
+    ;;
+  *)
+    echo "unknown command: $cmd" >&2
+    exit 2
+    ;;
+esac

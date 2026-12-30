@@ -1,0 +1,12 @@
+# Machine-readable third-party pins for a valid Praxis installation.
+# Do not vendor upstream source trees into this repository.
+
+spec_kit.upstream=github/spec-kit
+spec_kit.cli=specify
+spec_kit.package=specify-cli
+spec_kit.version=1.0.1
+spec_kit.tag=v1.0.1
+spec_kit.source=git+https://github.com/github/spec-kit.git@v1.0.1
+spec_kit.install=uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.0.1
+spec_kit.integration=cursor-agent
+spec_kit.docs=https://github.com/github/spec-kit

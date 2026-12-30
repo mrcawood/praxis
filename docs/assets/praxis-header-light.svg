@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="120" viewBox="0 0 720 120" role="img" aria-labelledby="title desc">
+  <title id="title">Praxis</title>
+  <desc id="desc">Praxis logo: a geometric frame with three connected hierarchy nodes and the wordmark Praxis.</desc>
+  <rect width="720" height="120" fill="#ffffff"/>
+  <rect x="24" y="24" width="72" height="72" rx="16" fill="#f6f8fa" stroke="#59636e" stroke-width="2"/>
+  <path d="M60 42 L44 78 M60 42 L76 78 M44 78 L76 78" fill="none" stroke="#0969da" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="40" r="6" fill="#0969da"/>
+  <circle cx="42" cy="80" r="6" fill="#1f2328"/>
+  <circle cx="78" cy="80" r="6" fill="#1f2328"/>
+  <text x="120" y="64" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="40" font-weight="600" fill="#1f2328">Praxis</text>
+  <text x="121" y="88" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#59636e">Hierarchical implementation workflow for coding agents</text>
+</svg>

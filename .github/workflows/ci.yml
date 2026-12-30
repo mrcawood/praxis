@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Shell syntax
+        run: bash -n scripts/*.sh scripts/praxis
+      - name: Install pinned uv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/uv-venv"
+          "$RUNNER_TEMP/uv-venv/bin/pip" install uv==0.14.0
+          echo "$RUNNER_TEMP/uv-venv/bin" >> "$GITHUB_PATH"
+      - name: Install pinned specify CLI
+        run: |
+          uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@v1.0.1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Validate Praxis with CLI
+        run: bash scripts/validate.sh --require-cli
+      - name: Onboarding matrix
+        run: bash scripts/test-praxis-init.sh
