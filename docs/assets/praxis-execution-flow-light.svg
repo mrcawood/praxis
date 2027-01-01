@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="praxis-flow-title-light praxis-flow-desc-light">
+  <title id="praxis-flow-title-light">Praxis execution flow (T2/T3 parallel workflow)</title>
+  <desc id="praxis-flow-desc-light">Operator and Supervisor direct an approved objective to Coordinator, which splits write-disjoint Package A and Package B to Worker A and Worker B in isolated worktrees. A fresh independent Reviewer inspects both packages; if correction is required, Reviewer reports back to Coordinator, which re-dispatches Worker A for revision and fresh confirmation. Accepted packages enter the Git operator serial merge queue one at a time, A then B, and Join verifier validates the integrated result.</desc>
+  <style>
+    svg text { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .stage { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; fill: #57606a; }
+    .tier-label { font-size: 10.5px; font-weight: 500; fill: #57606a; }
+    .card-title { font-size: 13px; font-weight: 600; fill: #1f2328; }
+    .card-sub { font-size: 10.5px; font-weight: 400; fill: #57606a; }
+    .pill-text { font-size: 10.5px; font-weight: 500; fill: #1f2328; }
+    .verdict-text { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; fill: #ffffff; }
+    .corr-label { font-size: 10.5px; font-weight: 600; fill: #8a5700; }
+    .caption { font-size: 10.5px; font-weight: 500; fill: #57606a; }
+    .footer-main { font-size: 11.5px; font-weight: 500; fill: #1f2328; }
+    .footer-sub { font-size: 10.5px; font-weight: 400; fill: #57606a; }
+
+    .node { fill: #ffffff; stroke: #7a8490; stroke-width: 1.25; }
+    .flow-line { fill: none; stroke: #6e7781; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 5; }
+    .accept-line { fill: none; stroke: #1a7f37; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 5; }
+    .corr-line { fill: none; stroke: #8a5700; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 5; }
+
+    @keyframes op-active {
+      0%, 5% { stroke: #0969da; fill: #eff6ff; stroke-width: 1.6; }
+      8%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-op { animation: op-active 9s ease-in-out infinite; }
+
+    @keyframes sup-active {
+      0%, 8% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      9.5%, 14.5% { stroke: #0969da; fill: #eff6ff; stroke-width: 1.6; }
+      17%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-sup { animation: sup-active 9s ease-in-out infinite; }
+
+    @keyframes coord-active {
+      0%, 18% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      19.5%, 26% { stroke: #0969da; fill: #eff6ff; stroke-width: 1.6; }
+      29%, 58% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      59.5%, 64.5% { stroke: #8a5700; fill: #fff8eb; stroke-width: 1.6; }
+      67%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-coord { animation: coord-active 9s ease-in-out infinite; }
+
+    @keyframes worker-a-active {
+      0%, 30% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      31.5%, 39% { stroke: #0969da; fill: #eff6ff; stroke-width: 1.6; }
+      42%, 65% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      66.5%, 71.5% { stroke: #8a5700; fill: #fff8eb; stroke-width: 1.6; }
+      74%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-worker-a { animation: worker-a-active 9s ease-in-out infinite; }
+
+    @keyframes worker-b-active {
+      0%, 31% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      32.5%, 40% { stroke: #0969da; fill: #eff6ff; stroke-width: 1.6; }
+      43%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-worker-b { animation: worker-b-active 9s ease-in-out infinite; }
+
+    @keyframes reviewer-active {
+      0%, 43% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      44.5%, 49% { stroke: #0969da; fill: #eff6ff; stroke-width: 1.6; }
+      50%, 54.5% { stroke: #8a5700; fill: #fff8eb; stroke-width: 1.6; }
+      57%, 74% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      75.5%, 82.5% { stroke: #1a7f37; fill: #edfbf0; stroke-width: 1.6; }
+      85%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-reviewer { animation: reviewer-active 9s ease-in-out infinite; }
+
+    @keyframes accept-pop {
+      0%, 74% { opacity: 0.92; transform: scale(1); }
+      77% { opacity: 1; transform: scale(1.06); }
+      81%, 96% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.92; transform: scale(1); }
+    }
+    .accept-pill { transform-box: fill-box; transform-origin: center; animation: accept-pop 9s ease-in-out infinite; }
+
+    @keyframes git-active {
+      0%, 80% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      81.5%, 88% { stroke: #1a7f37; fill: #edfbf0; stroke-width: 1.6; }
+      90.5%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-git { animation: git-active 9s ease-in-out infinite; }
+
+    @keyframes join-active {
+      0%, 88% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+      89.5%, 97.5% { stroke: #1a7f37; fill: #edfbf0; stroke-width: 1.6; }
+      99.5%, 100% { stroke: #7a8490; fill: #ffffff; stroke-width: 1.25; }
+    }
+    .card-join { animation: join-active 9s ease-in-out infinite; }
+
+    @keyframes join-tile-pass {
+      0%, 88.5% { opacity: 0; transform: scale(0.7); }
+      91% { opacity: 1; transform: scale(1.08); }
+      93%, 97.5% { opacity: 1; transform: scale(1); }
+      99.5%, 100% { opacity: 0; transform: scale(0.7); }
+    }
+    .join-check { transform-box: fill-box; transform-origin: center; animation: join-tile-pass 9s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .packet { display: none !important; }
+      .card-coord, .card-worker-a, .card-worker-b { stroke: #0969da; fill: #eff6ff; stroke-width: 1.4; }
+      .card-reviewer, .card-git, .card-join { stroke: #1a7f37; fill: #edfbf0; stroke-width: 1.4; }
+      .accept-pill { opacity: 1; transform: none; }
+      .join-check { opacity: 1; transform: none; }
+    }
+  </style>
+
+  <defs>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6e7781"/>
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#8a5700"/>
+    </marker>
+    <marker id="arrow-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1a7f37"/>
+    </marker>
+    <filter id="card-shadow" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#1f2328" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="958" height="428" rx="14" fill="#f6f8fa" stroke="#8c959f" stroke-width="1"/>
+
+  <!-- Stage headers and tier badge -->
+  <g id="headers">
+    <text x="24" y="35" class="stage">Direct</text>
+    <text x="210" y="35" class="stage">Plan</text>
+    <text x="432" y="35" class="stage">Build &amp; review</text>
+    <text x="784" y="35" class="stage">Land</text>
+    <rect x="822" y="20" width="114" height="22" rx="11" fill="#eaeef2" stroke="#8c959f" stroke-width="1"/>
+    <text x="879" y="34.5" text-anchor="middle" class="tier-label">T2 / T3 parallel</text>
+  </g>
+
+  <!-- Connectors (drawn strictly behind cards) -->
+  <g id="connectors">
+    <!-- Direct: Operator -> Supervisor -->
+    <path id="p-op-sup" d="M 100 172 V 208" class="flow-line" marker-end="url(#arrow-muted)"/>
+    <!-- Direct -> Plan: Supervisor -> Coordinator -->
+    <path id="p-sup-coord" d="M 176 245 H 185 Q 193 245 193 237 V 202 Q 193 194 201 194 H 203" class="flow-line" marker-end="url(#arrow-muted)"/>
+    <!-- Plan -> Workers: parallel write-disjoint swimlanes -->
+    <path id="p-pkg-a" d="M 366 144 H 425" class="flow-line" marker-end="url(#arrow-muted)"/>
+    <path id="p-pkg-b" d="M 366 244 H 425" class="flow-line" marker-end="url(#arrow-muted)"/>
+    <!-- Lane package pills (clear of packet centerline and adjacent cards) -->
+    <rect x="370" y="114" width="58" height="20" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="1"/>
+    <text x="399" y="127.5" text-anchor="middle" class="pill-text">Package A</text>
+    <text x="399" y="198" text-anchor="middle" class="card-sub">disjoint</text>
+    <rect x="370" y="254" width="58" height="20" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="1"/>
+    <text x="399" y="267.5" text-anchor="middle" class="pill-text">Package B</text>
+
+    <!-- Workers -> Reviewer: straight parallel lanes -->
+    <path id="p-wa-rev" d="M 572 144 H 603" class="flow-line" marker-end="url(#arrow-muted)"/>
+    <path id="p-wb-rev" d="M 572 244 H 603" class="flow-line" marker-end="url(#arrow-muted)"/>
+
+    <!-- Overhead correction loop: Reviewer reports back to Coordinator -->
+    <path id="p-corr-coord" d="M 679 114 V 82 Q 679 74 671 74 H 296 Q 288 74 288 82 V 105" class="corr-line" marker-end="url(#arrow-warn)"/>
+    <text x="484" y="64" text-anchor="middle" class="corr-label">CORRECTION REQUIRED · Coordinator re-dispatches</text>
+
+    <!-- Reviewer -> Land: accepted serial merge queue -->
+    <path id="p-rev-git" d="M 748 144 H 777" class="accept-line" marker-end="url(#arrow-ok)"/>
+    <text x="765" y="133" text-anchor="middle" class="card-sub">A, B</text>
+
+    <!-- Land: Git operator -> Join verifier -->
+    <path id="p-git-join" d="M 860 178 V 203" class="accept-line" marker-end="url(#arrow-ok)"/>
+  </g>
+
+  <!-- Cards -->
+  <g id="cards" filter="url(#card-shadow)">
+    <!-- Stage 1: Operator & Supervisor -->
+    <rect x="24" y="114" width="152" height="58" rx="12" class="node card-op"/>
+    <rect x="34" y="124" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <circle cx="45" cy="132" r="3.2" fill="none" stroke="#57606a" stroke-width="1.35"/>
+    <path d="M 39 142 C 40 137.5, 50 137.5, 51 142" fill="none" stroke="#57606a" stroke-width="1.35" stroke-linecap="round"/>
+    <text x="64" y="139" class="card-title">Operator</text>
+    <text x="34" y="160" class="card-sub">approved objective</text>
+
+    <rect x="24" y="216" width="152" height="58" rx="12" class="node card-sup"/>
+    <rect x="34" y="226" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <path d="M 41 232 V 243 M 41 232 H 50 L 47.5 235.5 L 50 239 H 41" fill="none" stroke="#57606a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="64" y="241" class="card-title">Supervisor</text>
+    <text x="34" y="262" class="card-sub">sets direction &amp; tier</text>
+
+    <!-- Stage 2: Coordinator -->
+    <rect x="210" y="114" width="156" height="160" rx="12" class="node card-coord"/>
+    <rect x="220" y="124" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <circle cx="227" cy="135" r="2" fill="#57606a"/>
+    <circle cx="236" cy="131" r="2" fill="#57606a"/>
+    <circle cx="236" cy="139" r="2" fill="#57606a"/>
+    <path d="M 229 134 L 234 131.5 M 229 136 L 234 138.5" fill="none" stroke="#57606a" stroke-width="1.3" stroke-linecap="round"/>
+    <text x="250" y="139" class="card-title">Coordinator</text>
+    <text x="220" y="164" class="card-sub">splits write-disjoint work</text>
+    <text x="220" y="182" class="card-sub">owns review &amp; fix loops</text>
+    <text x="220" y="200" class="card-sub">accepts to merge queue</text>
+    <line x1="220" y1="218" x2="356" y2="218" stroke="#d0d7de" stroke-width="1"/>
+    <text x="220" y="238" class="card-sub">Planner revises scope</text>
+    <text x="220" y="254" class="card-sub">when authorized</text>
+
+    <!-- Stage 3a: Workers -->
+    <rect x="432" y="114" width="140" height="60" rx="12" class="node card-worker-a"/>
+    <rect x="442" y="124" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <path d="M 447.5 132 L 451 135 L 447.5 138 M 453 138 H 458.5" fill="none" stroke="#57606a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="472" y="139" class="card-title">Worker A</text>
+    <text x="442" y="162" class="card-sub">isolated worktree</text>
+
+    <rect x="432" y="214" width="140" height="60" rx="12" class="node card-worker-b"/>
+    <rect x="442" y="224" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <path d="M 447.5 232 L 451 235 L 447.5 238 M 453 238 H 458.5" fill="none" stroke="#57606a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="472" y="239" class="card-title">Worker B</text>
+    <text x="442" y="262" class="card-sub">isolated worktree</text>
+
+    <!-- Stage 3b: Reviewer -->
+    <rect x="610" y="114" width="138" height="160" rx="12" class="node card-reviewer"/>
+    <circle cx="679" cy="114" r="2.8" fill="#8a5700"/>
+    <rect x="620" y="124" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <circle cx="630" cy="134" r="4" fill="none" stroke="#57606a" stroke-width="1.35"/>
+    <path d="M 633.2 137.2 L 636.5 140.5" fill="none" stroke="#57606a" stroke-width="1.4" stroke-linecap="round"/>
+    <text x="650" y="139" class="card-title">Reviewer</text>
+    <text x="620" y="162" class="card-sub">fresh · independent</text>
+    <g class="accept-pill">
+      <rect x="620" y="174" width="118" height="24" rx="12" fill="#1a7f37"/>
+      <text x="679" y="190" text-anchor="middle" class="verdict-text">ACCEPT</text>
+    </g>
+    <circle cx="624" cy="216" r="3.2" fill="#8a5700"/>
+    <text x="633" y="220" class="card-sub">REJECT → fix loop</text>
+    <circle cx="624" cy="235" r="3.2" fill="#cf222e"/>
+    <text x="633" y="239" class="card-sub">BLOCKED → stop</text>
+    <text x="620" y="260" class="card-sub">fresh confirm on fix</text>
+
+    <!-- Stage 4: Git operator & Join verifier -->
+    <rect x="784" y="114" width="152" height="64" rx="12" class="node card-git"/>
+    <rect x="794" y="124" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <path d="M 801 130 V 140 M 809 131 C 809 136, 801 136, 801 140" fill="none" stroke="#57606a" stroke-width="1.35" stroke-linecap="round"/>
+    <circle cx="801" cy="129.5" r="1.9" fill="#57606a"/>
+    <circle cx="801" cy="141" r="1.9" fill="#57606a"/>
+    <circle cx="809" cy="130.5" r="1.9" fill="#57606a"/>
+    <text x="824" y="139" class="card-title">Git operator</text>
+    <text x="794" y="164" class="card-sub">serial merge: A, then B</text>
+
+    <rect x="784" y="210" width="152" height="64" rx="12" class="node card-join"/>
+    <rect x="794" y="220" width="22" height="22" rx="6" fill="#eaeef2"/>
+    <path d="M 799.5 231 L 803.2 234.7 L 810.5 227.3" fill="none" stroke="#57606a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="join-check">
+      <rect x="794" y="220" width="22" height="22" rx="6" fill="#1a7f37"/>
+      <path d="M 799.5 231 L 803.2 234.7 L 810.5 227.3" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="824" y="235" class="card-title">Join verifier</text>
+    <text x="794" y="260" class="card-sub">integrated result check</text>
+  </g>
+
+  <!-- Motion packets (locked to exact path geometry via SMIL animateMotion) -->
+  <g id="packets">
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.04;0.09;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-op-sup"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.04;0.051;0.079;0.09;1"/>
+    </circle>
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.13;0.19;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-sup-coord"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.13;0.142;0.178;0.19;1"/>
+    </circle>
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.24;0.31;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-pkg-a"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.24;0.252;0.298;0.31;1"/>
+    </circle>
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.25;0.32;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-pkg-b"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.25;0.262;0.308;0.32;1"/>
+    </circle>
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.38;0.44;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-wa-rev"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.38;0.392;0.428;0.44;1"/>
+    </circle>
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.39;0.45;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-wb-rev"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.39;0.402;0.438;0.45;1"/>
+    </circle>
+    <circle r="4.3" fill="#8a5700" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.5;0.59;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-corr-coord"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5;0.512;0.578;0.59;1"/>
+    </circle>
+    <circle r="4.3" fill="#8a5700" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.6;0.66;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-pkg-a"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6;0.612;0.648;0.66;1"/>
+    </circle>
+    <circle r="4.3" fill="#0969da" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.7;0.75;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-wa-rev"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7;0.711;0.739;0.75;1"/>
+    </circle>
+    <circle r="4.3" fill="#1a7f37" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.77;0.81;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-rev-git"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.77;0.7788;0.8012;0.81;1"/>
+    </circle>
+    <circle r="4.3" fill="#1a7f37" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.81;0.85;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-rev-git"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.81;0.8188;0.8412;0.85;1"/>
+    </circle>
+    <circle r="4.3" fill="#1a7f37" stroke="#ffffff" stroke-width="1.5" opacity="0" class="packet">
+      <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.85;0.89;1" calcMode="spline" keySplines="0 0 1 1; 0.42 0 0.58 1; 0 0 1 1">
+        <mpath href="#p-git-join"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.85;0.8588;0.8812;0.89;1"/>
+    </circle>
+  </g>
+
+  <!-- Stage captions -->
+  <g id="captions-footer">
+    <text x="100" y="316" text-anchor="middle" class="caption">approved direction</text>
+    <text x="288" y="316" text-anchor="middle" class="caption">write-disjoint graph</text>
+    <text x="590" y="316" text-anchor="middle" class="caption">parallel build · fresh review</text>
+    <text x="860" y="316" text-anchor="middle" class="caption">serial merge · join check</text>
+
+    <line x1="24" y1="342" x2="936" y2="342" stroke="#d0d7de" stroke-width="1"/>
+    <text x="480" y="374" text-anchor="middle" class="footer-main">Approve direction. Split work. Build in parallel. Review independently. Land accepted work.</text>
+    <text x="480" y="396" text-anchor="middle" class="footer-sub">Static fallback if motion is reduced</text>
+  </g>
+</svg>

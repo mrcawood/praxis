@@ -16,7 +16,8 @@ Use Praxis when a repository change benefits from bounded work packages, indepen
 
 ## How it works
 
-![Praxis execution flow: Operator and Supervisor direct, Coordinator splits write-disjoint packages, Workers build in isolated worktrees, a fresh Reviewer returns ACCEPT, CORRECTION REQUIRED, or BLOCKED, and accepted work lands through the Git operator and Join verifier.](docs/assets/praxis-execution-flow.svg)
+![Praxis T2/T3 parallel execution flow: direct, split packages, isolated workers, fresh review with correction loop, serial merge, and join verification](docs/assets/praxis-execution-flow-light.svg#gh-light-mode-only)
+![Praxis T2/T3 parallel execution flow: direct, split packages, isolated workers, fresh review with correction loop, serial merge, and join verification](docs/assets/praxis-execution-flow-dark.svg#gh-dark-mode-only)
 
 The core roles are supervisor, coordinator, worker, and reviewer. Planner, git operator, and join verifier are assignable roles: planner revises scope or plan when authorized, git operator owns branches and the serial merge queue, and join verifier checks the integrated result for parallel programs. The reviewer is independent of the worker and returns ACCEPT, CORRECTION REQUIRED, or BLOCKED. The full authority model and contracts are in [protocol/hierarchical-implementation-v0.5.md](protocol/hierarchical-implementation-v0.5.md).
 
